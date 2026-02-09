@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Question 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 50%, #ffd4e9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hearts-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.3;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Envelope Stage */
+        .envelope-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .envelope {
+            width: 350px;
+            height: 220px;
+            position: relative;
+            background: linear-gradient(135deg, #f4e4c1 0%, #e8d4a0 100%);
+            border-radius: 5px;
+            box-shadow: 0 10px 40px rgba(184, 134, 11, 0.3);
+            overflow: hidden;
+        }
+
+        .envelope-body {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f4e4c1 0%, #e8d4a0 100%);
+            position: relative;
+            border: 2px solid #d4af37;
+        }
+
+        .zipper-container {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .zipper-line {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 100%;
+            height: 3px;
+            background: repeating-linear-gradient(
+                90deg,
+                #8b7355 0px,
+                #8b7355 8px,
+                #6b5845 8px,
+                #6b5845 10px
+            );
+            transform: translateY(-50%);
+        }
+
+        .zipper-pull {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #d4af37, #b8941f);
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: left 0.3s ease;
+            z-index: 11;
+        }
+
+        .zipper-pull::after {
+            content: '→';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .envelope-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(135deg, #f8ecd4 0%, #ecdbb0 100%);
+            border-bottom: 2px solid #d4af37;
+            transition: transform 0.6s ease;
+            transform-origin: top center;
+            z-index: 5;
+        }
+
+        .envelope-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(135deg, #f0ddb0 0%, #e4d1a0 100%);
+            border-top: 2px solid #d4af37;
+            transition: transform 0.6s ease;
+            transform-origin: bottom center;
+            z-index: 5;
+        }
+
+        .envelope.opening .envelope-top {
+            transform: translateY(-100%);
+        }
+
+        .envelope.opening .envelope-bottom {
+            transform: translateY(100%);
+        }
+
+        .instruction-text {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #d63384;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            animation: pulse 2s infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Letter Stage */
+        .letter-container {
+            display: none;
+            position: absolute;
+            width: 90%;
+            max-width: 500px;
+            animation: scaleUp 0.6s ease forwards;
+        }
+
+        @keyframes scaleUp {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .letter {
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .letter-closed {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .folded-letter {
+            position: relative;
+            width: 280px;
+            height: 200px;
+        }
+
+        .letter-paper {
+            position: relative;
+            width: 280px;
+            height: 200px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f8f8 100%);
+            border-radius: 3px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transform-style: preserve-3d;
+        }
+
+        .letter-fold-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(to bottom, #fafafa 0%, #f0f0f0 100%);
+            border-bottom: 1px solid #e0e0e0;
+            box-shadow: inset 0 -2px 5px rgba(0, 0, 0, 0.05);
+            transform-origin: bottom center;
+        }
+
+        .letter-fold-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(to top, #f5f5f5 0%, #ffffff 100%);
+            border-top: 1px solid #e0e0e0;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .letter-address {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Brush Script MT', 'Lucida Handwriting', cursive;
+            font-size: 24px;
+            color: #333;
+            text-align: center;
+            z-index: 5;
+        }
+
+        .letter-heart-seal {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 30px;
+            z-index: 5;
+            opacity: 0.8;
+        }
+
+        .letter-lines {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            right: 30px;
+        }
+
+        .letter-line {
+            height: 1px;
+            background: repeating-linear-gradient(
+                90deg,
+                #e0e0e0 0px,
+                #e0e0e0 5px,
+                transparent 5px,
+                transparent 8px
+            );
+            margin-bottom: 12px;
+        }
+
+        .letter-crease {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(to right, transparent, rgba(0,0,0,0.1) 20%, rgba(0,0,0,0.1) 80%, transparent);
+            transform: translateY(-50%);
+            z-index: 4;
+        }
+
+        .letter-instruction {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #d63384;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            animation: pulse 2s infinite;
+            white-space: nowrap;
+        }
+
+        .letter-content-wrapper {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.3);
+            overflow: hidden;
+            animation: unfold 0.8s ease forwards;
+        }
+
+        @keyframes unfold {
+            0% {
+                transform: scaleY(0.1) rotateX(-90deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scaleY(0.6) rotateX(-45deg);
+            }
+            100% {
+                transform: scaleY(1) rotateX(0deg);
+                opacity: 1;
+            }
+        }
+
+        .letter-content {
+            display: block;
+            padding: 50px 40px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .letter-content h1 {
+            color: #d63384;
+            font-size: 32px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .letter-content p {
+            color: #666;
+            font-size: 18px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .flip-button {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 5px 20px rgba(255, 105, 180, 0.4);
+            transition: all 0.3s ease;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .flip-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.5);
+        }
+
+        /* Question Side */
+        .letter-back {
+            display: none;
+            padding: 50px 40px;
+            text-align: center;
+        }
+
+        .letter-content-wrapper.flipped .letter-content {
+            display: none;
+        }
+
+        .letter-content-wrapper.flipped .letter-back {
+            display: block;
+        }
+
+        .letter-back h2 {
+            color: #d63384;
+            font-size: 36px;
+            margin-bottom: 40px;
+        }
+
+        .answer-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .answer-btn {
+            padding: 15px 50px;
+            border: none;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .yes-btn {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+        }
+
+        .yes-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.5);
+        }
+
+        .no-btn {
+            background: linear-gradient(135deg, #f0f0f0, #d0d0d0);
+            color: #666;
+            position: relative;
+        }
+
+        .flirt-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.4);
+            font-size: 24px;
+            color: #d63384;
+            font-weight: 600;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .final-gif {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 1001;
+        }
+
+        .final-gif img {
+            max-width: 400px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.5);
+        }
+
+        .final-gif h2 {
+            color: #d63384;
+            font-size: 36px;
+            margin-top: 30px;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .letter.flipped .letter-content {
+            display: none;
+        }
+
+        .letter.flipped .letter-back {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts-background" id="heartsBackground"></div>
+    
+    <div class="container">
+        <!-- Envelope Stage -->
+        <div class="envelope-container" id="envelopeContainer">
+            <div class="instruction-text">Swipe right to unzip →</div>
+            <div class="envelope" id="envelope">
+                <div class="envelope-body">
+                    <div class="zipper-container">
+                        <div class="zipper-line"></div>
+                        <div class="zipper-pull" id="zipperPull"></div>
+                    </div>
+                    <div class="envelope-top"></div>
+                    <div class="envelope-bottom"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Letter Stage -->
+        <div class="letter-container" id="letterContainer">
+            <div class="letter" id="letter">
+                <div class="letter-closed" id="letterClosed">
+                    <div class="folded-letter">
+                        <div class="letter-paper">
+                            <div class="letter-fold-top"></div>
+                            <div class="letter-fold-bottom"></div>
+                            <div class="letter-crease"></div>
+                            <div class="letter-lines">
+                                <div class="letter-line"></div>
+                                <div class="letter-line"></div>
+                                <div class="letter-line"></div>
+                            </div>
+                            <div class="letter-address">To: Alva</div>
+                            <div class="letter-heart-seal">💕</div>
+                        </div>
+                    </div>
+                    <div class="letter-instruction">↑ Swipe up to unfold the letter ↑</div>
+                </div>
+                
+                <div class="letter-content-wrapper" id="letterContentWrapper">
+                    <div class="letter-content" id="letterContent">
+                        <h1>To My Special Someone 💕</h1>
+                        <p style="font-style: italic; line-height: 2;">
+                            With you I feel happy,<br>
+                            I feel truly alive.<br>
+                            You're my flame in the darkness,<br>
+                            The spark in my eyes.
+                        </p>
+                        <p style="font-style: italic; line-height: 2;">
+                            I will never forget you,<br>
+                            Your lagoon-light-blue eyes.<br>
+                            They forever imprinted,<br>
+                            In my memory's sight.
+                        </p>
+                        <p style="font-style: italic; line-height: 2;">
+                            In the times, when alone,<br>
+                            I could not let it go…<br>
+                            The past, thoughts of future,<br>
+                            The dream you belong.
+                        </p>
+                        <p style="font-style: italic; line-height: 2;">
+                            You are simply my future,<br>
+                            You're my soulmate, my home.<br>
+                            For you, your cute smile,<br>
+                            I'd give you my world.
+                        </p>
+                        <p style="margin-top: 30px;">On this beautiful day, I'd like to ask you one thing...</p>
+                        <button class="flip-button" id="flipButton">Turn Around →</button>
+                    </div>
+
+                    <div class="letter-back" id="letterBack">
+                        <h2>Will you be only mine on the Valentine's, babe? 💖</h2>
+                        <div style="font-size: 80px; margin: 30px 0;">❤️</div>
+                        <div class="answer-buttons">
+                            <button class="answer-btn yes-btn" id="yesBtn">Yes! 💕</button>
+                            <button class="answer-btn no-btn" id="noBtn">No</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flirt-message" id="flirtMessage"></div>
+    <div class="final-gif" id="finalGif">
+        <img src="penguins-kissing.png" alt="Cute penguins kissing">
+        <h2>yeyyyyyyy I love youu 💕✨</h2>
+    </div>
+
+    <script>
+        // Floating hearts background
+        function createHearts() {
+            const heartsBackground = document.getElementById('heartsBackground');
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '💕';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 15 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                heartsBackground.appendChild(heart);
+            }
+        }
+        createHearts();
+
+        // Stage 1: Envelope zipper opening
+        const envelopeContainer = document.getElementById('envelopeContainer');
+        const envelope = document.getElementById('envelope');
+        const zipperPull = document.getElementById('zipperPull');
+        const letterContainer = document.getElementById('letterContainer');
+        let startX = 0;
+        let isDragging = false;
+        let currentZipperPosition = 10;
+
+        envelopeContainer.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+        });
+
+        envelopeContainer.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            startX = e.touches[0].clientX;
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const diff = e.clientX - startX;
+                if (diff > 0 && diff < 320) {
+                    zipperPull.style.left = (10 + diff) + 'px';
+                    currentZipperPosition = 10 + diff;
+                }
+                if (diff >= 280) {
+                    openEnvelope();
+                }
+            }
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (isDragging) {
+                const diff = e.touches[0].clientX - startX;
+                if (diff > 0 && diff < 320) {
+                    zipperPull.style.left = (10 + diff) + 'px';
+                    currentZipperPosition = 10 + diff;
+                }
+                if (diff >= 280) {
+                    openEnvelope();
+                }
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isDragging && currentZipperPosition < 280) {
+                zipperPull.style.left = '10px';
+                currentZipperPosition = 10;
+            }
+            isDragging = false;
+        });
+        
+        document.addEventListener('touchend', () => {
+            if (isDragging && currentZipperPosition < 280) {
+                zipperPull.style.left = '10px';
+                currentZipperPosition = 10;
+            }
+            isDragging = false;
+        });
+
+        function openEnvelope() {
+            isDragging = false;
+            envelope.classList.add('opening');
+            setTimeout(() => {
+                envelopeContainer.style.display = 'none';
+                letterContainer.style.display = 'block';
+            }, 600);
+        }
+
+        // Stage 2: Letter unfolding
+        const letterClosed = document.getElementById('letterClosed');
+        const letterContentWrapper = document.getElementById('letterContentWrapper');
+        let letterStartY = 0;
+        let isLetterDragging = false;
+
+        letterClosed.addEventListener('mousedown', (e) => {
+            isLetterDragging = true;
+            letterStartY = e.clientY;
+        });
+
+        letterClosed.addEventListener('touchstart', (e) => {
+            isLetterDragging = true;
+            letterStartY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isLetterDragging) {
+                const diff = letterStartY - e.clientY;
+                if (diff > 50) {
+                    openLetter();
+                }
+            }
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (isLetterDragging) {
+                const diff = letterStartY - e.touches[0].clientY;
+                if (diff > 50) {
+                    openLetter();
+                }
+            }
+        });
+
+        function openLetter() {
+            isLetterDragging = false;
+            letterClosed.style.display = 'none';
+            letterContentWrapper.style.display = 'block';
+        }
+
+        // Stage 3: Flip letter
+        const flipButton = document.getElementById('flipButton');
+
+        flipButton.addEventListener('click', () => {
+            letterContentWrapper.classList.add('flipped');
+        });
+
+        // Stage 4: Answer buttons
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const flirtMessage = document.getElementById('flirtMessage');
+        const finalGif = document.getElementById('finalGif');
+
+        const noMessages = [
+            "nah huh 😏",
+            "not that fast 💕",
+            "you have no choice, babe 💖"
+        ];
+
+        const yesMessages = [
+            "will you marry me one day too? hehe 💍",
+            "Maybe you'll marry me too? 💕"
+        ];
+
+        let noClickCount = 0;
+        let yesClickCount = 0;
+        let canClickNo = true;
+
+        function moveNoButton() {
+            const maxX = window.innerWidth - noBtn.offsetWidth - 100;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 100;
+            const randomX = Math.max(50, Math.random() * maxX);
+            const randomY = Math.max(50, Math.random() * maxY);
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+            noBtn.style.zIndex = '1000';
+        }
+
+        noBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            if (!canClickNo) return;
+            
+            noClickCount++;
+            logResponse('no');
+            
+            console.log('No clicked:', noClickCount, 'times');
+            
+            // Show message based on click count
+            if (noClickCount === 1) {
+                showFlirtMessage("nah huh 😏");
+            } else if (noClickCount === 2) {
+                showFlirtMessage("not that fast 💕");
+            } else if (noClickCount === 3) {
+                showFlirtMessage("you have no choice, babe 💖");
+            }
+            
+            // Move button to random position
+            moveNoButton();
+            
+            // Lock button for 3 seconds
+            canClickNo = false;
+            
+            if (noClickCount < 3) {
+                // For first and second click, unlock after 3 seconds
+                setTimeout(function() {
+                    canClickNo = true;
+                    console.log('Button unlocked, can click again');
+                }, 3000);
+            } else {
+                // For third click, hide button after 3 seconds
+                setTimeout(function() {
+                    noBtn.style.opacity = '0';
+                    noBtn.style.transition = 'opacity 0.5s ease';
+                    setTimeout(function() {
+                        noBtn.style.display = 'none';
+                        console.log('Button hidden after 3rd click');
+                    }, 500);
+                }, 3000);
+            }
+        });
+
+        noBtn.addEventListener('mouseenter', function() {
+            // Only run away if button has been clicked before, is unlocked, and hasn't been clicked 3 times yet
+            if (noClickCount > 0 && canClickNo && noClickCount < 3) {
+                console.log('Mouse hover - button running away');
+                moveNoButton();
+            }
+        });
+
+        yesBtn.addEventListener('click', () => {
+            yesClickCount++;
+            logResponse('yes');
+
+            if (yesClickCount < yesMessages.length) {
+                showFlirtMessage(yesMessages[yesClickCount - 1]);
+            } else {
+                showFinalGif();
+            }
+        });
+
+        function showFlirtMessage(message) {
+            flirtMessage.textContent = message;
+            flirtMessage.style.display = 'block';
+            setTimeout(() => {
+                flirtMessage.style.display = 'none';
+            }, 2000);
+        }
+
+        function showFinalGif() {
+            letterContainer.style.display = 'none';
+            finalGif.style.display = 'block';
+        }
+
+        // Tracking function
+        function logResponse(answer) {
+            // Store stats in localStorage for demo
+            // In production, you would send this to your backend
+            const stats = JSON.parse(localStorage.getItem('valentineStats') || '{"yesCount":0,"noCount":0}');
+            
+            if (answer === 'yes') {
+                stats.yesCount = yesClickCount;
+            } else {
+                stats.noCount = noClickCount;
+            }
+            
+            stats.timestamp = new Date().toISOString();
+            localStorage.setItem('valentineStats', JSON.stringify(stats));
+            
+            // Optional: Also send to a backend service
+            // You can use services like Firebase, Supabase, or your own API
+            /*
+            fetch('YOUR_BACKEND_URL/track', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    timestamp: new Date().toISOString(),
+                    answer: answer,
+                    yesCount: yesClickCount,
+                    noCount: noClickCount
+                })
+            }).catch(err => console.log('Tracking error:', err));
+            */
+        }
+    </script>
+</body>
+</html>
